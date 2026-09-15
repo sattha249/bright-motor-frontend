@@ -294,28 +294,38 @@
                         <table class="product-table modal-inner-table">
                             <thead>
                                 <tr>
-                                    <th>รหัส</th>
+                                    <th class="hide-mobile">รหัส</th>
                                     <th>ชื่อสินค้า</th>
-                                    <th>หมวดหมู่</th>
-                                    <th>ยี่ห้อ</th>
+                                    <th class="hide-mobile">หมวดหมู่</th>
+                                    <th class="hide-mobile">ยี่ห้อ</th>
                                     <th class="text-right">ในคลัง</th>
-                                    <th>หน่วย</th>
-                                    <th class="text-center" style="width: 180px;">ระบุจำนวน</th>
+                                    <th class="hide-mobile">หน่วย</th>
+                                    <th class="text-center col-action" style="min-width: 130px;">ระบุจำนวน</th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="item in warehouseStocks" :key="item.id">
-                                    <td>
+                                    <td class="hide-mobile">
                                         <span class="sku-chip">{{ item.product.product_code }}</span>
                                     </td>
-                                    <td class="font-medium">{{ item.product.description }}</td>
-                                    <td>
+                                    <td class="font-medium">
+                                        <div class="product-desc-text">{{ item.product.description }}</div>
+                                        <div class="product-mobile-meta show-mobile-flex">
+                                            <span class="sku-chip sku-chip-sm">{{ item.product.product_code }}</span>
+                                            <span class="category-chip category-chip-sm" v-if="item.product.category">{{ item.product.category }}</span>
+                                            <span class="brand-text-sm text-muted" v-if="item.product.brand">{{ item.product.brand }}</span>
+                                        </div>
+                                    </td>
+                                    <td class="hide-mobile">
                                         <span class="category-chip">{{ item.product.category }}</span>
                                     </td>
-                                    <td class="text-muted">{{ item.product.brand || '-' }}</td>
-                                    <td class="text-right tabular-nums font-bold">{{ item.quantity }}</td>
-                                    <td class="text-muted text-sm">{{ item.product.unit || '-' }}</td>
-                                    <td class="text-center">
+                                    <td class="text-muted hide-mobile">{{ item.product.brand || '-' }}</td>
+                                    <td class="text-right tabular-nums font-bold">
+                                        <div class="stock-qty-val">{{ item.quantity }}</div>
+                                        <span class="stock-unit-sm text-muted show-mobile-block">{{ item.product.unit || '' }}</span>
+                                    </td>
+                                    <td class="text-muted text-sm hide-mobile">{{ item.product.unit || '-' }}</td>
+                                    <td class="text-center col-action">
                                         <div class="modal-stepper-wrap">
                                             <div class="stepper-controls">
                                                 <button
@@ -345,14 +355,14 @@
 
                                             <button
                                                 v-if="addQuantities[item.id] > item.quantity"
-                                                class="btn btn-danger btn-sm"
+                                                class="btn btn-danger btn-sm btn-action-add"
                                                 disabled
                                             >
                                                 ไม่พอ
                                             </button>
                                             <button
                                                 v-else
-                                                class="btn btn-primary btn-sm"
+                                                class="btn btn-primary btn-sm btn-action-add"
                                                 :disabled="!addQuantities[item.id] || addQuantities[item.id] < 1"
                                                 @click="addProductToList(item)"
                                             >
@@ -1579,6 +1589,43 @@ onMounted(() => {
     gap: 8px;
 }
 
+.product-desc-text {
+    font-weight: 600;
+    line-height: 1.35;
+}
+
+.product-mobile-meta {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+}
+
+.sku-chip-sm {
+    font-size: 0.72rem;
+    padding: 1px 6px;
+}
+
+.category-chip-sm {
+    font-size: 0.72rem;
+    padding: 1px 6px;
+}
+
+.brand-text-sm {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+}
+
+.stock-qty-val {
+    font-size: 0.95rem;
+}
+
+.stock-unit-sm {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
 /* Print Receipt Layout */
 .signature-row {
     display: flex;
@@ -1667,6 +1714,49 @@ onMounted(() => {
 
     .date-filter-grid {
         grid-template-columns: 1fr;
+    }
+
+    .modal-inner-table th,
+    .modal-inner-table td {
+        padding: 8px 6px;
+    }
+
+    .modal-inner-table th.col-action,
+    .modal-inner-table td.col-action {
+        width: 110px;
+        min-width: 110px;
+        padding: 8px 4px;
+    }
+
+    .modal-stepper-wrap {
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        width: 100%;
+    }
+
+    .modal-stepper-wrap .stepper-controls {
+        height: 28px;
+    }
+
+    .modal-stepper-wrap .step-btn {
+        width: 28px;
+        height: 28px;
+        font-size: 0.75rem;
+    }
+
+    .modal-stepper-wrap .step-input {
+        width: 38px;
+        height: 28px;
+        font-size: 0.85rem;
+    }
+
+    .modal-stepper-wrap .btn-action-add {
+        width: 100%;
+        max-width: 94px;
+        padding: 4px 8px;
+        font-size: 0.78rem;
+        justify-content: center;
     }
 }
 </style>

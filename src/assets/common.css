@@ -264,6 +264,33 @@
 /* ============================================
    2. Table Styles (Modern Card Tables)
    ============================================ */
+.table-responsive {
+    width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    margin-bottom: 1rem;
+    max-width: 100%;
+}
+
+.table-responsive::-webkit-scrollbar {
+    height: 6px;
+    width: 6px;
+}
+
+.table-responsive::-webkit-scrollbar-track {
+    background: #f1f5f9;
+    border-radius: var(--radius-full);
+}
+
+.table-responsive::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: var(--radius-full);
+}
+
+.table-responsive::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
 .product-table-container,
 .table-card-container {
     background-color: #ffffff;
@@ -847,4 +874,65 @@ input[type="date"].form-control::-webkit-calendar-picker-indicator:hover {
 
 .print-only {
     display: none;
+}
+
+/* ============================================
+   9. Responsive Utilities & Mobile Overrides
+   ============================================ */
+.show-mobile-flex {
+    display: none !important;
+}
+
+.show-mobile-block {
+    display: none !important;
+}
+
+@media (max-width: 768px) {
+    .modal-overlay {
+        padding: 8px;
+    }
+
+    .modal {
+        width: 100%;
+        max-width: 100%;
+        padding: 16px 12px;
+        max-height: 94vh;
+        border-radius: var(--radius-lg);
+    }
+
+    .modal-header {
+        padding-bottom: 12px;
+        margin-bottom: 12px;
+    }
+
+    .modal-title-box h3 {
+        font-size: 1.05rem;
+    }
+
+    .modal-subtitle {
+        font-size: 0.78rem;
+    }
+
+    .modal-icon-badge {
+        width: 36px;
+        height: 36px;
+        font-size: 1.05rem;
+    }
+
+    .modal-footer {
+        padding-top: 12px;
+        margin-top: 12px;
+    }
+
+    .hide-mobile {
+        display: none !important;
+    }
+
+    .show-mobile-flex {
+        display: flex !important;
+    }
+
+    .show-mobile-block {
+        display: block !important;
+    }
 }
