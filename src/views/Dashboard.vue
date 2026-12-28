@@ -47,6 +47,8 @@
             </div>
         </div>
 
+        <SalesInsights />
+
         <!-- Sell Logs Table Section -->
         <div class="table-card">
             <div class="table-header-row">
@@ -236,6 +238,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import axios from '@/lib/axios'
+import SalesInsights from '@/components/SalesInsights.vue'
 
 const sellLogs = ref([])
 const totalSales = ref(0)
