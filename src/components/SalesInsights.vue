@@ -485,6 +485,9 @@ const rows = computed(() => {
 
 @media (max-width: 600px) {
     .insights-card { padding: 16px; }
+    .tabs { display: grid; grid-template-columns: 1fr 1fr; width: 100%; overflow: visible; }
+    .sort-toggle { width: 100%; margin-bottom: 12px; }
+    .sort-toggle button { flex: 1; }
     .rank-row { gap: 10px; }
     .rank-values { min-width: 84px; font-size: 0.88rem; }
 }
