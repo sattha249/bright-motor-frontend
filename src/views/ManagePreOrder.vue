@@ -1046,6 +1046,46 @@ const cancelEditMode = () => {
     selectedDiscount.value = 0
 }
 
+// แจ้งสินค้าที่คืนโกดังได้ไม่ครบ (รถขายไปก่อนแล้ว) ผู้ใช้ต้องกดรับทราบเพื่อปิด
+const showStockShortages = (title, shortages) => {
+    const table = document.createElement('table')
+    table.style.cssText = 'width:100%; border-collapse:collapse; font-size:0.9rem; margin-top:0.75rem'
+    const addRow = (tag, values) => {
+        const row = table.insertRow()
+        values.forEach((value, index) => {
+            const cell = document.createElement(tag)
+            cell.textContent = value // ไม่ใช้ innerHTML เพราะชื่อสินค้ามาจากผู้ใช้
+            cell.style.cssText = `padding:0.5rem; border-bottom:1px solid #e2e8f0; text-align:${index === 0 ? 'left' : 'right'}`
+            row.appendChild(cell)
+        })
+        return row
+    }
+    addRow('th', ['สินค้า', 'ต้องคืน', 'คืนได้', 'ขาด'])
+    shortages.forEach((s) => {
+        const name = [s.product_code, s.product_name].filter(Boolean).join(' - ') || `ID ${s.product_id}`
+        const row = addRow('td', [name, s.expected, s.returned, s.expected - s.returned])
+        row.lastElementChild.style.color = '#e53e3e'
+        row.lastElementChild.style.fontWeight = 'bold'
+    })
+
+    const content = document.createElement('div')
+    const note = document.createElement('p')
+    note.textContent = 'สินค้าบนรถเหลือน้อยกว่าที่จองไว้ จึงคืนเข้าโกดังเท่าที่เหลือบนรถจริง'
+    const scroller = document.createElement('div')
+    scroller.style.cssText = 'max-height:40vh; overflow:auto'
+    scroller.appendChild(table)
+    content.append(note, scroller)
+
+    return Swal.fire({
+        title,
+        html: content,
+        icon: 'warning',
+        confirmButtonText: 'รับทราบ',
+        allowOutsideClick: false,
+        allowEscapeKey: false,
+    })
+}
+
 const submitPreOrder = async () => {
     if (!truckId.value || !customerId.value || items.value.length === 0) {
         return Swal.fire('แจ้งเตือน', 'กรุณากรอกข้อมูลให้ครบ', 'warning')
@@ -1076,8 +1116,12 @@ const submitPreOrder = async () => {
 
     try {
         if (isEditing.value) {
-            await axios.put(`/pre-orders/${editingId.value}`, payload)
-            Swal.fire('สำเร็จ', 'แก้ไขข้อมูลเรียบร้อยแล้ว', 'success')
+            const res = await axios.put(`/pre-orders/${editingId.value}`, payload)
+            if (res.data?.stock_shortages?.length) {
+                showStockShortages('แก้ไขแล้ว แต่คืนของเดิมไม่ครบ', res.data.stock_shortages)
+            } else {
+                Swal.fire('สำเร็จ', 'แก้ไขข้อมูลเรียบร้อยแล้ว', 'success')
+            }
         } else {
             await axios.post('/pre-orders', payload)
             Swal.fire('สำเร็จ', 'เปิดบิลและโอนสินค้าขึ้นรถแล้ว', 'success')
@@ -1103,8 +1147,12 @@ const cancelPreOrder = (po) => {
     }).then(async (res) => {
         if (res.isConfirmed) {
             try {
-                await axios.post(`/pre-orders/${po.id}/cancel`)
-                Swal.fire('เรียบร้อย', 'คืนของเข้าโกดังแล้ว', 'success')
+                const res = await axios.post(`/pre-orders/${po.id}/cancel`)
+                if (res.data?.stock_shortages?.length) {
+                    showStockShortages('ยกเลิกแล้ว แต่คืนของไม่ครบ', res.data.stock_shortages)
+                } else {
+                    Swal.fire('เรียบร้อย', 'คืนของเข้าโกดังแล้ว', 'success')
+                }
                 fetchPreOrders()
             } catch (e) {
                 Swal.fire('Error', 'ไม่สามารถยกเลิกได้', 'error')
